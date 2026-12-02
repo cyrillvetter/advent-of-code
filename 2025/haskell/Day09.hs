@@ -13,7 +13,7 @@ main = do
     let loop = buildLoop (last input:input)
         bound = upperBound loop
     print bound
-    print $ floodFillOuter [(0, 0)] bound S.empty
+    print $ floodFillOuter [(0, 0)] bound loop S.empty
 
 buildLoop :: [Tile] -> S.Set Tile
 buildLoop (t1:t2:ts) = S.union (S.fromList connected) $ buildLoop (t2:ts)
@@ -26,12 +26,12 @@ connectTiles (x1, y1) (x2, y2) = if x1 == x2
     else map (,y1) $ range x1 x2 
     where range x y = [min x y..max x y]
 
-floodFillOuter :: [Tile] -> Tile -> S.Set Tile -> S.Set Tile
-floodFillOuter [] _ visited = visited
-floodFillOuter (p:ps) upperBound visited
-    | traceShow p p `S.member` visited = floodFillOuter ps upperBound visited
-    | otherwise = floodFillOuter (ps ++ n) upperBound (S.insert p visited)
-    where n = filter (\t -> t >= (0, 0) && t <= upperBound && t `S.notMember` visited) $ adj4 p
+floodFillOuter :: [Tile] -> Tile -> S.Set Tile -> S.Set Tile -> S.Set Tile
+floodFillOuter [] _ _ visited = visited
+floodFillOuter (p:ps) upperBound loop visited
+    | p `S.member` visited = floodFillOuter ps upperBound loop visited
+    | otherwise = floodFillOuter (ps ++ n) upperBound loop (S.insert p visited)
+    where n = filter (\t -> t >= (0, 0) && t <= upperBound && t `S.notMember` visited && t `S.notMember` loop) $ adj4 p
 
 upperBound :: S.Set Tile -> Tile
 upperBound ts = (maxOf fst, maxOf snd)

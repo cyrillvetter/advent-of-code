@@ -31,6 +31,9 @@ adj4 c = map (addTuples c) [(1, 0), (-1, 0), (0, 1), (0, -1)]
 adj8 :: Num a => (a, a) -> [(a, a)]
 adj8 c = map (addTuples c) [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1,  1), (1, -1), (-1, -1)]
 
+takeLast :: Int -> [a] -> [a]
+takeLast n xs = drop (length xs - n) xs
+
 cartesianProduct :: [a] -> [b] -> [(a, b)]
 cartesianProduct as bs = [(a, b) | a <- as, b <- bs]
 

@@ -10,4 +10,5 @@ packages:
   ./2023/haskell
   ./2024/haskell
   ./2025/haskell
+  ./2026/haskell
   ./common
