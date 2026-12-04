@@ -1,19 +1,30 @@
 import qualified Data.Array.Unboxed as A
-import Common (buildCharArray)
+import Common (count, buildCharArray, subTuples, addTuples)
+import Data.Maybe (mapMaybe)
 
 type Coord = (Int, Int)
 type Grid = A.UArray Coord Char
 
 main = do
     grid <- buildCharArray <$> readFile "inputs/03.txt"
-    print $ sum $ map (countSquares grid 1) $ corners grid
+    let corners = map fst $ filter ((== '#') . snd) $ A.assocs grid
+    print $ countSquares grid alignedSquare corners
+    print $ countSquares grid rotSquare corners
 
-corners :: Grid -> [Coord]
-corners = map fst . filter ((== '#') . snd) . A.assocs
+countSquares :: Grid -> ((Coord, Coord) -> Maybe [Coord]) -> [Coord] -> Int
+countSquares _ _ [] = 0
+countSquares grid f (c:cs) = count (all ((== Just '#') . (grid A.!?))) (mapMaybe (f . (c,)) cs) + countSquares grid f cs
 
-countSquares :: Grid -> Int -> Coord -> Int
-countSquares grid size (x, y) = length $ filter (all (== Just '#') . map (grid A.!?) . (`square` (x, y))) [1..b]
-    where (_, (b, _)) = A.bounds grid
+alignedSquare :: (Coord, Coord) -> Maybe [Coord]
+alignedSquare (c1@(x1, y1), c2@(x2, y2)) =
+    if y1 < y2 && x1 == x2
+      then Nothing
+      else Just [addTuples c1 v, addTuples c2 v]
+    where v = (\(x, y) -> (-y, x)) $ subTuples c2 c1
 
-square :: Int -> Coord -> [Coord]
-square size (x, y) = [(x, y), (x + size, y), (x, y + size), (x + size, y + size)]
+rotSquare :: (Coord, Coord) -> Maybe [Coord]
+rotSquare (c1@(_, y1), c2@(_, y2)) =
+    if y1 < y2
+      then Nothing
+      else Just [addTuples c1 v, addTuples c2 v]
+    where v = (\(x, y) -> (-y, x)) $ subTuples c2 c1
