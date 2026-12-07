@@ -6,6 +6,6 @@ synopsis: Common functions for Advent of Code.
 description: Common functions for Advent of Code.
 
 library
-    exposed-modules:  Common
+    exposed-modules:  Common, Vec2
     build-depends:    base == 4.*, containers, array
     default-language: Haskell2010
