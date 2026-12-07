@@ -1,23 +1,18 @@
-import Data.List (inits, nub)
-
 main = do
     input <- lines <$> readFile "inputs/04.txt"
-    print $ sum $ map barcode input
-    print $ barcode $ concat input
+    print $ sum $ map instructions input
+    print $ instructions $ concat input
 
-barcode :: String -> Int
-barcode bc = (+ 1) $ head $ filter (go 0) [0..]
-    where
-        go :: Int -> Int -> Bool
-        go s e
-            | s > e = True
-            | otherwise = case nub $ filter (/= '?') $ pick s (e - s) bc of
-                []  -> go (s + 1) e
-                [_] -> go (s + 1) e
-                _   -> False
+instructions :: String -> Int
+instructions bc = head [p + 1 | p <- [0..], all (compatible p) [0..p]]
+    where compatible s e = oneChar (pick e (s - e) bc)
+
+oneChar :: String -> Bool
+oneChar s = case filter (/= '?') s of
+    []     -> True
+    (c:cs) -> all (== c) cs
 
 pick :: Int -> Int -> [a] -> [a]
-pick _ _ [] = []
 pick a b l = case drop a l of
     []     -> []
     (x:xs) -> x : pick a b (drop b xs)
