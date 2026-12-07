@@ -12,3 +12,6 @@ packages:
   ./2025/haskell
   ./2026/haskell
   ./common
+
+program-options
+  ghc-options: -Wno-x-partial
