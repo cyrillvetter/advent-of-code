@@ -1,21 +1,23 @@
-import Debug.Trace (traceShow, traceShowId)
-
-colors = "roygbv"
+import Data.List (inits, nub)
 
 main = do
     input <- lines <$> readFile "inputs/04.txt"
-    let subs = concatMap (`permutations` "") [1..8]
-    print $ sum $ map (\i -> minimum $ map (cmpBarcode i) subs) input
+    print $ sum $ map barcode input
+    print $ barcode $ concat input
 
-cmpBarcode :: String -> String -> Int
-cmpBarcode actual instr
-    | and $ zipWith cmp actual (cycle instr) = length instr
-    | otherwise = 10000000
+barcode :: String -> Int
+barcode bc = (+ 1) $ head $ filter (go 0) [0..]
+    where
+        go :: Int -> Int -> Bool
+        go s e
+            | s > e = True
+            | otherwise = case nub $ filter (/= '?') $ pick s (e - s) bc of
+                []  -> go (s + 1) e
+                [_] -> go (s + 1) e
+                _   -> False
 
-cmp :: Char -> Char -> Bool
-cmp '?' _ = True
-cmp x y = x == y
-
-permutations :: Int -> String -> [String]
-permutations 0 s = [s]
-permutations n s = concatMap (permutations (n - 1) . (: s)) colors
+pick :: Int -> Int -> [a] -> [a]
+pick _ _ [] = []
+pick a b l = case drop a l of
+    []     -> []
+    (x:xs) -> x : pick a b (drop b xs)
