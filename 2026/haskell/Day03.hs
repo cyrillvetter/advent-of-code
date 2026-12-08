@@ -1,9 +1,9 @@
 import qualified Data.Array.Unboxed as A
 import Data.Maybe (mapMaybe)
-import Common (count, buildCharArray, subTuples, addTuples)
+import Common (count, buildCharArray)
+import Vec2
 
-type Coord = (Int, Int)
-type Grid = A.UArray Coord Char
+type Grid = A.UArray Vec2 Char
 
 main = do
     grid <- buildCharArray <$> readFile "inputs/03.txt"
@@ -11,18 +11,18 @@ main = do
     print $ countSquares grid alignedSquare corners
     print $ countSquares grid rotSquare corners
 
-countSquares :: Grid -> ((Coord, Coord) -> Maybe [Coord]) -> [Coord] -> Int
+countSquares :: Grid -> ((Vec2, Vec2) -> Maybe [Vec2]) -> [Vec2] -> Int
 countSquares _ _ [] = 0
 countSquares grid f (c:cs) = count (all isTree) (mapMaybe (f . (c,)) cs) + countSquares grid f cs
     where isTree = (== Just '#') . (grid A.!?)
 
-alignedSquare :: (Coord, Coord) -> Maybe [Coord]
+alignedSquare :: (Vec2, Vec2) -> Maybe [Vec2]
 alignedSquare p@((x1, y1), (x2, y2))
     | x1 == x2 || y1 == y2 = rotSquare p
     | otherwise            = Nothing
 
-rotSquare :: (Coord, Coord) -> Maybe [Coord]
+rotSquare :: (Vec2, Vec2) -> Maybe [Vec2]
 rotSquare (c1@(x1, y1), c2@(x2, y2))
     | y1 < y2   = Nothing
-    | otherwise = Just [addTuples c1 v, addTuples c2 v]
-    where v = (\(x, y) -> (-y, x)) $ subTuples c2 c1
+    | otherwise = Just [c1 + v, c2 + v]
+    where v = (\(x, y) -> (-y, x)) (c2 - c1)
